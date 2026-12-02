@@ -1,12 +1,12 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101d32">
 <title>Minha Jornada com Deus</title>
 <style>
+*{box-sizing:border-box}
 body{margin:0;padding:20px;background:#101d32;color:#fff;font-family:Arial,sans-serif}
 main{max-width:650px;margin:auto}
 h1,h2{color:#f5d58a}
@@ -14,8 +14,12 @@ header{text-align:center;padding:25px 0}
 .card{background:#1c2c45;padding:20px;border-radius:16px;margin:15px 0}
 p{line-height:1.6}
 label{display:block;margin:18px 0 8px;font-weight:bold}
-textarea{width:100%;box-sizing:border-box;min-height:90px;padding:12px;border-radius:10px;background:#101d32;color:white;border:1px solid #60718b;font-size:16px}
-button{padding:13px 18px;margin-top:15px;border:0;border-radius:10px;background:#f5d58a;color:#17243a;font-weight:bold;font-size:16px}
+textarea,select{width:100%;padding:12px;border-radius:10px;background:#101d32;color:white;border:1px solid #60718b;font-size:16px}
+textarea{min-height:90px;resize:vertical}
+button{padding:13px 18px;margin:8px 6px 0 0;border:0;border-radius:10px;background:#f5d58a;color:#17243a;font-weight:bold;font-size:15px}
+button.secundario{background:#d6e0ef}
+#aviso{color:#f5d58a;min-height:24px}
+.pequeno{font-size:13px;color:#c7d2e2}
 </style>
 </head>
 <body>
@@ -25,49 +29,143 @@ button{padding:13px 18px;margin-top:15px;border:0;border-radius:10px;background:
 <h1>Minha Jornada com Deus</h1>
 <p>Um momento diário na presença do Senhor.</p>
 </header>
+
 <section class="card">
 <h2>📖 Palavra para hoje</h2>
 <p style="font-size:20px">"Lâmpada para os meus pés é tua palavra e luz, para o meu caminho."</p>
 <p>Salmos 119:105</p>
 </section>
+
 <section class="card">
 <h2>🙏 Meu encontro com Deus</h2>
 <p id="data"></p>
-<label>O que li na Bíblia hoje?</label>
+<p class="pequeno">Suas anotações são salvas automaticamente neste aparelho enquanto você escreve.</p>
+
+<label for="leitura">O que li na Bíblia hoje?</label>
 <textarea id="leitura"></textarea>
-<label>O que Deus falou ao meu coração?</label>
+
+<label for="reflexao">O que Deus falou ao meu coração?</label>
 <textarea id="reflexao"></textarea>
-<label>Minha oração</label>
+
+<label for="oracao">Minha oração</label>
 <textarea id="oracao"></textarea>
-<label>Meus motivos de gratidão</label>
+
+<label for="gratidao">Meus motivos de gratidão</label>
 <textarea id="gratidao"></textarea>
-<button onclick="salvar()">Salvar meu dia</button>
-<button onclick="compartilhar()">Compartilhar</button>
-<p id="aviso"></p>
+
+<button onclick="salvar(true)">Salvar meu dia</button>
+<button class="secundario" onclick="compartilhar()">Compartilhar</button>
+<p id="aviso" aria-live="polite"></p>
 </section>
-<footer style="text-align:center;padding:20px">Que Deus ilumine cada passo da sua jornada! ❤️</footer>
+
+<section class="card">
+<h2>📚 Histórico diário</h2>
+<p>Escolha uma data para consultar suas anotações anteriores.</p>
+<label for="historico">Dias salvos</label>
+<select id="historico">
+<option value="">Selecione um dia salvo</option>
+</select>
+<button onclick="abrirHistorico()">Abrir dia selecionado</button>
+<button class="secundario" onclick="voltarHoje()">Voltar para hoje</button>
+</section>
+
+<footer style="text-align:center;padding:20px">
+Que Deus ilumine cada passo da sua jornada! ❤️
+</footer>
 </main>
+
 <script>
 const campos=["leitura","reflexao","oracao","gratidao"];
 const hoje=new Date().toLocaleDateString("pt-BR");
-document.getElementById("data").textContent=hoje;
-function salvar(){
-let dados={};
-campos.forEach(id=>dados[id]=document.getElementById(id).value);
-localStorage.setItem("jornada-"+hoje,JSON.stringify(dados));
-document.getElementById("aviso").textContent="Seu dia foi salvo neste aparelho! ❤️";
+let dataAtiva=hoje;
+const el=id=>document.getElementById(id);
+const chave=data=>"jornada-"+data;
+
+function obterDados(data){
+try{return JSON.parse(localStorage.getItem(chave(data))||"{}")}
+catch(e){return {}}
 }
-function carregar(){
-let dados=JSON.parse(localStorage.getItem("jornada-"+hoje)||"{}");
-campos.forEach(id=>document.getElementById(id).value=dados[id]||"");
+
+function mostrarData(){
+el("data").textContent=dataAtiva+(dataAtiva===hoje?" · Hoje":" · Dia consultado");
 }
+
+function salvar(mensagem=false){
+const dados={};
+campos.forEach(id=>dados[id]=el(id).value);
+try{
+localStorage.setItem(chave(dataAtiva),JSON.stringify(dados));
+atualizarHistorico();
+el("aviso").textContent=mensagem?"Seu dia foi salvo neste aparelho! ❤️":"Salvando automaticamente…";
+}catch(e){
+el("aviso").textContent="Não foi possível salvar. Verifique o espaço disponível no aparelho.";
+}
+}
+
+function carregar(data){
+dataAtiva=data;
+const dados=obterDados(data);
+campos.forEach(id=>el(id).value=dados[id]||"");
+mostrarData();
+el("aviso").textContent=data===hoje?"Suas anotações de hoje estão prontas.":"Anotações do dia selecionado.";
+}
+
+function atualizarHistorico(){
+const s=el("historico");
+const anterior=s.value;
+const datas=[];
+for(let i=0;i<localStorage.length;i++){
+const k=localStorage.key(i);
+if(k&&k.startsWith("jornada-")){
+const d=k.slice(8);
+if(/^\d{2}\/\d{2}\/\d{4}$/.test(d))datas.push(d);
+}
+}
+datas.sort((a,b)=>{
+const [da,ma,aa]=a.split("/").map(Number);
+const [db,mb,ab]=b.split("/").map(Number);
+return new Date(ab,mb-1,db)-new Date(aa,ma-1,da);
+});
+s.innerHTML='<option value="">Selecione um dia salvo</option>';
+datas.forEach(d=>{
+const o=document.createElement("option");
+o.value=d;
+o.textContent=d+(d===hoje?" · Hoje":"");
+s.appendChild(o);
+});
+if(datas.includes(anterior))s.value=anterior;
+}
+
+function abrirHistorico(){
+const d=el("historico").value;
+if(!d){
+el("aviso").textContent="Escolha uma data no histórico.";
+return;
+}
+carregar(d);
+}
+
+function voltarHoje(){
+carregar(hoje);
+el("historico").value=hoje;
+}
+
 function compartilhar(){
-let texto="Minha Jornada com Deus\n";
-campos.forEach(id=>texto+="\n"+id+": "+document.getElementById(id).value);
-if(navigator.share){navigator.share({title:"Minha Jornada com Deus",text:texto});}
-else{navigator.clipboard.writeText(texto);document.getElementById("aviso").textContent="Texto copiado!";}
+let t="Minha Jornada com Deus · "+dataAtiva+"\n";
+const nomes=["Leitura bíblica","Reflexão","Oração","Gratidão"];
+campos.forEach((id,i)=>t+="\n"+nomes[i]+":\n"+el(id).value+"\n");
+if(navigator.share){
+navigator.share({title:"Minha Jornada com Deus",text:t}).catch(()=>{});
+}else if(navigator.clipboard){
+navigator.clipboard.writeText(t).then(()=>el("aviso").textContent="Texto copiado!");
+}else{
+el("aviso").textContent="Compartilhamento não disponível neste navegador.";
 }
-carregar();
+}
+
+campos.forEach(id=>el(id).addEventListener("input",()=>salvar(false)));
+carregar(hoje);
+atualizarHistorico();
 </script>
 </body>
 </html>
