@@ -216,6 +216,70 @@ oracao:"Senhor, fortalece minha fé e ajuda-me a reconhecer Tua provisão. Amém
 }
 };
 
+const temasAutomaticos = [
+{
+tema:"Confie na direção de Deus",
+entendendo:"A leitura de hoje, {leitura}, nos convida a reconhecer a direção e a vontade de Deus para nossa caminhada.",
+aplicacao:"Antes de tomar decisões, apresente seus planos ao Senhor e procure agir de acordo com a Palavra.",
+pergunta:"Tenho buscado a direção de Deus nas minhas decisões?",
+oracao:"Senhor, dirige meus passos e ensina-me a confiar na Tua vontade. Amém."
+},
+{
+tema:"Aprenda com a Palavra",
+entendendo:"A passagem {leitura} nos oferece ensinamentos que podem fortalecer nossa fé e transformar nossas atitudes.",
+aplicacao:"Escolha um ensinamento da leitura e coloque-o em prática hoje.",
+pergunta:"Que ensinamento da Palavra preciso praticar?",
+oracao:"Pai, abre meu entendimento e ajuda-me a viver aquilo que aprendo na Tua Palavra. Amém."
+},
+{
+tema:"Permaneça firme na fé",
+entendendo:"A leitura {leitura} nos lembra da importância de permanecer firmes em Deus, mesmo quando enfrentamos dificuldades.",
+aplicacao:"Não permita que as circunstâncias enfraqueçam sua confiança no Senhor.",
+pergunta:"O que tem tentado enfraquecer minha fé?",
+oracao:"Senhor, fortalece minha fé e ajuda-me a permanecer firme em Ti. Amém."
+},
+{
+tema:"Deus trabalha em cada etapa",
+entendendo:"Ao ler {leitura}, somos convidados a perceber que nossa caminhada com Deus exige confiança, perseverança e obediência.",
+aplicacao:"Não despreze os pequenos passos. Continue buscando a Deus diariamente.",
+pergunta:"Em qual área preciso perseverar mais?",
+oracao:"Deus, dá-me perseverança para continuar caminhando Contigo. Amém."
+},
+{
+tema:"Viva segundo a vontade de Deus",
+entendendo:"A passagem {leitura} nos chama a examinar nossas escolhas e buscar uma vida que agrade ao Senhor.",
+aplicacao:"Avalie suas atitudes e procure agir com amor, verdade e justiça.",
+pergunta:"Minhas atitudes demonstram que pertenço a Deus?",
+oracao:"Senhor, transforma meu coração e ajuda-me a viver de maneira que Te agrade. Amém."
+},
+{
+tema:"A esperança vem do Senhor",
+entendendo:"A leitura {leitura} nos incentiva a manter a esperança e a confiança em Deus em todas as circunstâncias.",
+aplicacao:"Entregue suas preocupações ao Senhor e continue fazendo o que é correto.",
+pergunta:"O que preciso entregar nas mãos de Deus?",
+oracao:"Pai, renova minha esperança e ensina-me a descansar em Ti. Amém."
+},
+{
+tema:"Cresça na presença de Deus",
+entendendo:"A leitura {leitura} nos lembra que a comunhão com Deus deve fazer parte de todos os dias da nossa vida.",
+aplicacao:"Separe um momento para orar, meditar na Palavra e agradecer ao Senhor.",
+pergunta:"Como posso fortalecer minha comunhão com Deus hoje?",
+oracao:"Senhor, aproxima meu coração de Ti e ajuda-me a crescer espiritualmente. Amém."
+}
+];
+
+for(let dia=8;dia<=365;dia++){
+const leitura=capitulosDoDia(dia);
+const modelo=temasAutomaticos[(dia-8)%temasAutomaticos.length];
+devocionais[dia]={
+tema:modelo.tema,
+entendendo:modelo.entendendo.replaceAll("{leitura}",leitura),
+aplicacao:modelo.aplicacao,
+pergunta:modelo.pergunta,
+oracao:modelo.oracao
+};
+}
+
 function atualizarDevocional(dia){
 const d=devocionais[dia];
 document.getElementById("temaDevocional").textContent=d ? "Dia "+dia+" — "+d.tema : "Devocional em preparação";
